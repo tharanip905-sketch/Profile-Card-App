@@ -14,27 +14,38 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
 
-      - run: flutter pub get
+      - name: Get dependencies
+        run: flutter pub get
+        working-directory: Profile-Card-App
 
-      - run: flutter build web --release --base-href "/Profile-Card-App/"
+      - name: Build Flutter Web
+        run: flutter build web --release --base-href "/Profile-Card-App/"
+        working-directory: Profile-Card-App
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Upload build
+        uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: Profile-Card-App/build/web
 
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
+
     steps:
-      - id: deployment
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
