@@ -26,16 +26,14 @@ jobs:
 
       - name: Get dependencies
         run: flutter pub get
-        working-directory: Profile-Card-App
 
       - name: Build Flutter Web
         run: flutter build web --release --base-href "/Profile-Card-App/"
-        working-directory: Profile-Card-App
 
       - name: Upload build
         uses: actions/upload-pages-artifact@v3
         with:
-          path: Profile-Card-App/build/web
+          path: build/web
 
   deploy:
     needs: build
@@ -49,3 +47,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        
