@@ -1,4 +1,4 @@
-name: Deploy Flutter Web
+name: Deploy Laara Flutter Web
 
 on:
   push:
@@ -11,12 +11,16 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Flutter
@@ -24,13 +28,13 @@ jobs:
         with:
           channel: stable
 
-      - name: Get dependencies
+      - name: Get Dependencies
         run: flutter pub get
 
       - name: Build Flutter Web
         run: flutter build web --release --base-href "/Profile-Card-App/"
 
-      - name: Upload build
+      - name: Upload Build
         uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
@@ -47,4 +51,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        
