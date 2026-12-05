@@ -12,294 +12,334 @@ class LaaraApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Laara Portfolio',
-      theme: ThemeData.dark(),
-      home: const LaaraHome(),
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: const Color(0xFF090914),
+        colorScheme: const ColorScheme.dark(
+          primary: Color(0xFF9B7BFF),
+        ),
+      ),
+      home: const LoginPage(),
     );
   }
 }
 
-class LaaraHome extends StatefulWidget {
-  const LaaraHome({super.key});
+// LOGIN PAGE
+
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
 
   @override
-  State<LaaraHome> createState() => _LaaraHomeState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LaaraHomeState extends State<LaaraHome> {
-  final ScrollController scrollController = ScrollController();
+class _LoginPageState extends State<LoginPage> {
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
 
-  final GlobalKey aboutKey = GlobalKey();
-  final GlobalKey skillsKey = GlobalKey();
-  final GlobalKey projectsKey = GlobalKey();
-  final GlobalKey contactKey = GlobalKey();
+  bool showPassword = false;
 
-  void scrollTo(GlobalKey key) {
-    final context = key.currentContext;
-    if (context != null) {
-      Scrollable.ensureVisible(
-        context,
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeInOut,
+  void login() {
+    if (emailController.text.trim().isEmpty ||
+        passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter email and password')),
       );
+      return;
     }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const DashboardPage(),
+      ),
+    );
   }
 
-  final Color purple = const Color(0xFFB66CFF);
-  final Color background = const Color(0xFF090912);
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.person_pin_circle_rounded,
+                  size: 75,
+                  color: Color(0xFFAA8BFF),
+                ),
+                const SizedBox(height: 15),
+                const Text(
+                  'LAARA',
+                  style: TextStyle(
+                    fontSize: 34,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 5,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'WELCOME TO MY PORTFOLIO',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    letterSpacing: 2,
+                    fontSize: 11,
+                  ),
+                ),
+                const SizedBox(height: 45),
+                Container(
+                  padding: const EdgeInsets.all(28),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF171728),
+                    borderRadius: BorderRadius.circular(25),
+                    border: Border.all(color: Colors.white12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Welcome Back!',
+                        style: TextStyle(
+                          fontSize: 27,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Login to explore my portfolio',
+                        style: TextStyle(color: Colors.white54),
+                      ),
+                      const SizedBox(height: 30),
+                      const Text('Email Address'),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: InputDecoration(
+                          hintText: 'Enter your email',
+                          prefixIcon: const Icon(Icons.email_outlined),
+                          filled: true,
+                          fillColor: const Color(0xFF25253A),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      const Text('Password'),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: passwordController,
+                        obscureText: !showPassword,
+                        decoration: InputDecoration(
+                          hintText: 'Enter your password',
+                          prefixIcon: const Icon(Icons.lock_outline),
+                          suffixIcon: IconButton(
+                            onPressed: () {
+                              setState(() {
+                                showPassword = !showPassword;
+                              });
+                            },
+                            icon: Icon(
+                              showPassword
+                                  ? Icons.visibility_off
+                                  : Icons.visibility,
+                            ),
+                          ),
+                          filled: true,
+                          fillColor: const Color(0xFF25253A),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton(
+                          onPressed: login,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF9875FF),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'LOGIN',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 25),
+                const Text(
+                  '© 2026 LAARA PORTFOLIO',
+                  style: TextStyle(
+                    color: Colors.white38,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// DASHBOARD PAGE
+
+class DashboardPage extends StatelessWidget {
+  const DashboardPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFF11111F),
-        elevation: 0,
+        backgroundColor: const Color(0xFF111120),
         title: const Text(
-          'LAARA.',
+          'LAARA PORTFOLIO',
           style: TextStyle(
-            fontSize: 25,
+            letterSpacing: 2,
             fontWeight: FontWeight.bold,
-            letterSpacing: 4,
-            color: Color(0xFFB66CFF),
           ),
         ),
         actions: [
           IconButton(
-            onPressed: () => scrollTo(aboutKey),
-            icon: const Icon(Icons.person_outline),
+            tooltip: 'Logout',
+            onPressed: () {
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const LoginPage(),
+                ),
+                (route) => false,
+              );
+            },
+            icon: const Icon(Icons.logout),
           ),
-          IconButton(
-            onPressed: () => scrollTo(skillsKey),
-            icon: const Icon(Icons.code),
-          ),
-          IconButton(
-            onPressed: () => scrollTo(projectsKey),
-            icon: const Icon(Icons.work_outline),
-          ),
-          IconButton(
-            onPressed: () => scrollTo(contactKey),
-            icon: const Icon(Icons.mail_outline),
-          ),
-          const SizedBox(width: 12),
         ],
       ),
-
       body: SingleChildScrollView(
-        controller: scrollController,
+        padding: const EdgeInsets.all(24),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1000),
-            child: Padding(
-              padding: const EdgeInsets.all(25),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-
-                  // HOME SECTION
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(35),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF292044),
-                          Color(0xFF11111F),
-                        ],
-                      ),
-                      border: Border.all(
-                        color: Color(0xFF7542A8),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "HELLO, WELCOME TO MY WORLD",
-                          style: TextStyle(
-                            color: Color(0xFFB66CFF),
-                            letterSpacing: 3,
-                          ),
-                        ),
-                        const SizedBox(height: 25),
-
-                        const Text(
-                          "I'm LAARA",
-                          style: TextStyle(
-                            fontSize: 45,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        const Text(
-                          "Flutter Developer & Creative Designer",
-                          style: TextStyle(
-                            fontSize: 20,
-                            color: Color(0xFFB66CFF),
-                          ),
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        const Text(
-                          "I create beautiful digital experiences "
-                          "with creativity, passion and technology.",
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: Colors.white70,
-                            height: 1.8,
-                          ),
-                        ),
-
-                        const SizedBox(height: 30),
-
-                        ElevatedButton(
-                          onPressed: () => scrollTo(projectsKey),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Color(0xFF9B5DE5),
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 28,
-                              vertical: 18,
-                            ),
-                          ),
-                          child: const Text("Explore My Work"),
-                        ),
-
-                        const SizedBox(height: 25),
-
-                        Center(
-                          child: CircleAvatar(
-                            radius: 55,
-                            backgroundColor: Color(0xFF9B5DE5),
-                            child: Icon(
-                              Icons.person,
-                              size: 65,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
+            constraints: const BoxConstraints(maxWidth: 850),
+            child: Column(
+              children: [
+                const SizedBox(height: 25),
+                Container(
+                  width: 140,
+                  height: 140,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      colors: [
+                        Color(0xFF9C79FF),
+                        Color(0xFF4431A0),
                       ],
                     ),
-                  ),
-
-                  const SizedBox(height: 65),
-
-                  // ABOUT SECTION
-                  sectionTitle("ABOUT ME", aboutKey),
-
-                  const SizedBox(height: 20),
-
-                  const Text(
-                    "I'm Laara, a passionate developer who loves "
-                    "creating modern websites and applications. "
-                    "I enjoy learning new technologies and turning "
-                    "creative ideas into reality.",
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.white70,
-                      height: 1.9,
+                    border: Border.all(
+                      color: Colors.white24,
+                      width: 4,
                     ),
                   ),
-
-                  const SizedBox(height: 65),
-
-                  // SKILLS SECTION
-                  sectionTitle("MY SKILLS", skillsKey),
-
-                  const SizedBox(height: 25),
-
-                  Wrap(
-                    spacing: 15,
-                    runSpacing: 15,
-                    children: const [
-                      SkillCard("Flutter", Icons.phone_android),
-                      SkillCard("Dart", Icons.code),
-                      SkillCard("HTML", Icons.html),
-                      SkillCard("CSS", Icons.palette),
-                      SkillCard("UI Design", Icons.design_services),
-                      SkillCard("Firebase", Icons.cloud),
-                    ],
+                  child: const Icon(
+                    Icons.person,
+                    size: 85,
+                    color: Colors.white,
                   ),
-
-                  const SizedBox(height: 65),
-
-                  // PROJECTS SECTION
-                  sectionTitle("MY PROJECTS", projectsKey),
-
-                  const SizedBox(height: 25),
-
-                  const ProjectCard(
-                    title: "Portfolio Website",
-                    description:
-                        "A modern personal portfolio built with Flutter.",
-                    icon: Icons.web,
+                ),
+                const SizedBox(height: 25),
+                const Text(
+                  'Hello, I am Laara',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
                   ),
-
-                  const ProjectCard(
-                    title: "Creative UI Design",
-                    description:
-                        "A beautiful and responsive user interface design.",
-                    icon: Icons.dashboard,
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  'Flutter Developer | UI Designer',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFFAA8BFF),
+                    fontSize: 16,
                   ),
-
-                  const ProjectCard(
-                    title: "Mobile Application",
-                    description:
-                        "A creative mobile application concept.",
-                    icon: Icons.phone_android,
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Welcome to my personal portfolio. '
+                  'I love creating beautiful and interactive applications.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white60,
+                    height: 1.7,
+                    fontSize: 15,
                   ),
-
-                  const SizedBox(height: 65),
-
-                  // CONTACT SECTION
-                  sectionTitle("CONTACT ME", contactKey),
-
-                  const SizedBox(height: 20),
-
-                  const Text(
-                    "Let's create something amazing together!",
-                    style: TextStyle(
-                      fontSize: 17,
-                      color: Colors.white70,
-                    ),
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  const ContactItem(
-                    icon: Icons.person,
-                    text: "Laara",
-                  ),
-
-                  const ContactItem(
-                    icon: Icons.email,
-                    text: "Add your email address here",
-                  ),
-
-                  const ContactItem(
-                    icon: Icons.location_on,
-                    text: "India",
-                  ),
-
-                  const SizedBox(height: 55),
-
-                  const Center(
-                    child: Text(
-                      "Designed with ❤️ by LAARA",
-                      style: TextStyle(
-                        color: Color(0xFFB66CFF),
-                        letterSpacing: 2,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-                ],
-              ),
+                ),
+                const SizedBox(height: 40),
+                sectionTitle('About Me'),
+                infoCard(
+                  Icons.person_outline,
+                  'About',
+                  'I am passionate about technology, design and '
+                      'building modern digital experiences.',
+                ),
+                sectionTitle('My Skills'),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    skillChip('Flutter'),
+                    skillChip('Dart'),
+                    skillChip('UI Design'),
+                    skillChip('Firebase'),
+                    skillChip('GitHub'),
+                  ],
+                ),
+                sectionTitle('My Projects'),
+                infoCard(
+                  Icons.phone_android,
+                  'Flutter Profile Card',
+                  'A responsive personal portfolio application '
+                      'built using Flutter.',
+                ),
+                sectionTitle('Contact Me'),
+                infoCard(
+                  Icons.email_outlined,
+                  'Email',
+                  'Add your email address here.',
+                ),
+                const SizedBox(height: 35),
+                const Text(
+                  '© 2026 Laara Portfolio',
+                  style: TextStyle(color: Colors.white38),
+                ),
+                const SizedBox(height: 30),
+              ],
             ),
           ),
         ),
@@ -307,107 +347,34 @@ class _LaaraHomeState extends State<LaaraHome> {
     );
   }
 
-  Widget sectionTitle(String title, GlobalKey key) {
-    return Container(
-      key: key,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 27,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFFB66CFF),
-              letterSpacing: 3,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Container(
-            height: 3,
-            width: 65,
-            color: const Color(0xFF9B5DE5),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// SKILL CARD
-class SkillCard extends StatelessWidget {
-  final String title;
-  final IconData icon;
-
-  const SkillCard(this.title, this.icon, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 135,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: const Color(0xFF19182B),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFF7542A8),
+  Widget sectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 35, bottom: 18),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 23,
+          fontWeight: FontWeight.bold,
         ),
       ),
-      child: Column(
-        children: [
-          Icon(
-            icon,
-            size: 32,
-            color: const Color(0xFFB66CFF),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
     );
   }
-}
 
-// PROJECT CARD
-class ProjectCard extends StatelessWidget {
-  final String title;
-  final String description;
-  final IconData icon;
-
-  const ProjectCard({
-    super.key,
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget infoCard(IconData icon, String title, String description) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 18),
-      padding: const EdgeInsets.all(25),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: const Color(0xFF19182B),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0xFF7542A8),
-        ),
+        color: const Color(0xFF171728),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white12),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            size: 40,
-            color: const Color(0xFFB66CFF),
-          ),
-          const SizedBox(width: 20),
+          Icon(icon, color: const Color(0xFFAA8BFF), size: 28),
+          const SizedBox(width: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,9 +382,8 @@ class ProjectCard extends StatelessWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 19,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontSize: 18,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -425,6 +391,7 @@ class ProjectCard extends StatelessWidget {
                   description,
                   style: const TextStyle(
                     color: Colors.white60,
+                    height: 1.5,
                   ),
                 ),
               ],
@@ -434,40 +401,14 @@ class ProjectCard extends StatelessWidget {
       ),
     );
   }
-}
 
-// CONTACT ITEM
-class ContactItem extends StatelessWidget {
-  final IconData icon;
-  final String text;
-
-  const ContactItem({
-    super.key,
-    required this.icon,
-    required this.text,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
-      child: Row(
-        children: [
-          Icon(
-            icon,
-            color: const Color(0xFFB66CFF),
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 16,
-              ),
-            ),
-          ),
-        ],
+  Widget skillChip(String skill) {
+    return Chip(
+      backgroundColor: const Color(0xFF29213F),
+      side: const BorderSide(color: Color(0xFF7254C8)),
+      label: Text(
+        skill,
+        style: const TextStyle(color: Colors.white),
       ),
     );
   }
